@@ -864,15 +864,18 @@ def dmj_photo(name):
 # Content: content/dontmissjesus/week1.json (from the Week 1 doc). Photos: /photos/dmj/day-NN.webp (+ -share.jpg for link previews).
 # Layout follows the "Single post" mockup: title, photo, Word, Scriptures for Today, Worship, Pray (+ "Write down 7"), Listen & Obey.
 DMJ_FOCUS = {1: '50% 80%', 2: '50% 55%', 4: '50% 45%', 5: '50% 50%', 6: '50% 0%', 7: '50% 12%'}   # where each photo is cropped (x% y%)
-DMJ_WEEK_PAGES = {1}   # weeks that have a week page (/dontmissjesus/week-N)
+DMJ_WEEK_PAGES = {1, 2}   # weeks that have a week page (/dontmissjesus/week-N)
 DMJ_TR = {'nasb': 'NASB1995', 'esv': 'ESV', 'nkjv': 'NKJV', 'bsb': 'BSB'}
 DMJ_DAY_JS = """<script>document.querySelectorAll('.dmj-video').forEach(function(v){v.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&rel=0';f.title=v.dataset.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;v.replaceWith(f)})});
 document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.copy,done=function(){var o=b.textContent;b.textContent='Link copied';setTimeout(function(){b.textContent=o},2000)};if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:"Don't Miss Jesus",url:t}).catch(function(){});return}if(navigator.clipboard)navigator.clipboard.writeText(t).then(done);else prompt('Copy this link:',t)})});</script>"""
 
 
-DMJ_SERMONS = {1: dict(yt='7bI6LEwcPmA', date='Sunday, Nov 22', title='The launch message', who='Jimmy Seibert')}
+DMJ_SERMONS = {1: dict(yt='7bI6LEwcPmA', date='Sunday, Nov 22', title='The launch message', who='Jimmy Seibert'),
+               2: dict(yt='AMN-YOR9PKQ', date='Sunday, Nov 29', title='Hope for Your Family', who='Vincent Carpenter')}
 DMJ_WEEK_RES = {1: [('candy', 'For Thanksgiving', 'Top 10 things to do for a powerful Thanksgiving', 'Ideas for you personally, with the people you love, and around the table.', '/dontmissjesus/top-10-thanksgiving', 'See the list →'),
-                     ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')]}
+                     ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')],
+                2: [('candy', 'For Christmas', 'Top 20 ways to have a joy-filled Christmas', 'Ideas for your own time with God, your family, and Christmas Day around the tree and the table.', '/dontmissjesus/top-20-christmas', 'See the list →'),
+                    ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')]}
 DMJ_WEEK_INTRO = {}   # optional intro under the week title, e.g. {2: "..."}
 
 def dmj_week(n, days):
@@ -922,22 +925,35 @@ document.querySelectorAll('.wk-day').forEach(function(a){var d=a.dataset.date;va
           extra=' dmj-page dmj-week', image=dmj_photo(f'day-{a:02d}-share.jpg'), image_alt=f'{theme} week'))
     return f'/dontmissjesus/week-{n}'
 
+DMJ_SEVEN_LABEL = {1: 'Give thanks for 7', 2: 'Hold on to hope'}
+
 def dmj_days():
     DMJ_PAIRS.extend((f'/dontmissjesus/day-{k}', f'/es/dia-{k}') for k in range(1, 8))
-    data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus', 'week1.json')))
-    days, cr = data['days'], data['credits']
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus')
+    data = json.load(open(os.path.join(base, 'week1.json')))
+    cr = data['credits']
+    weeks = {1: data['days']}
+    for wk in (2,):
+        fp = os.path.join(base, f'week{wk}.json')
+        if os.path.exists(fp): weeks[wk] = json.load(open(fp))['days']
+    days = [d for wk in sorted(weeks) for d in weeks[wk]]
     out = []
     for i, d in enumerate(days):
         n = d['n']; path = f'/dontmissjesus/day-{n}'
-        week = next(w for w in DMJ_WEEKS if w[1] <= n <= w[2])
+        week = next(w for w in DMJ_WEEKS if w[1] <= n <= w[2]); wn = DMJ_WEEKS.index(week) + 1
         tag = f'<span class="sep brk">·</span><span>{esc(d["tag"])}</span>' if d.get('tag') else ''
         scrip = ''.join(f'<p class="passage"><span class="ref">{esc(x["ref"])}</span> {esc(x["text"])}</p>' for x in d['scriptures'])
         used = {}
         for x in d['scriptures']:
-            if x['tr'] != 'nasb': used.setdefault(x['tr'], []).append(x['ref'])
-        credit = [f'{cr["nasb"]} <a href="https://www.lockman.org">lockman.org</a>']
+            if x['tr'] != 'nasb' or wn > 1: used.setdefault(x['tr'], []).append(x['ref'])
+        credit = []
+        nasb_line = wn == 1 or 'nasb' in used   # Week 1 main verses are NASB1995
+        if nasb_line:
+            credit.append(f'{cr["nasb"]} <a href="https://www.lockman.org">lockman.org</a>')
         for k in ('esv', 'nkjv', 'bsb'):
             if k in used:
+                if k == 'bsb' and not nasb_line and len(used) == 1:
+                    credit.append('Scripture quotations are from the Berean Standard Bible (BSB), dedicated to the public domain.'); continue
                 refs = '; '.join(used[k]); text = cr[k]
                 credit.append(f'{esc(refs)}: {"taken from the " if k != "bsb" else ""}{esc(text)}')
         listen = ''.join(f'<li>{esc(q)}</li>' for q in d['listen'])
@@ -948,13 +964,19 @@ def dmj_days():
         prev = days[i-1] if i > 0 else None; nxt = days[i+1] if i + 1 < len(days) else None
         nav = (f'<a class="prev" href="/dontmissjesus/day-{prev["n"]}"><span class="k">← Day {prev["n"]}</span><span class="t">{esc(prev["title"])}</span></a>' if prev
                else '<a class="prev" href="/dontmissjesus/week-1"><span class="k">This week</span><span class="t">Thanksgiving week</span></a>')
-        nav += (f'<a class="next" href="/dontmissjesus/day-{nxt["n"]}"><span class="k">Tomorrow · Day {nxt["n"]} →</span><span class="t">{esc(nxt["title"])}</span></a>' if nxt
-                else '<a class="next" href="/#weeks"><span class="k">Next week</span><span class="t">Hope · starts Nov 30</span></a>')
+        if nxt:
+            nav += f'<a class="next" href="/dontmissjesus/day-{nxt["n"]}"><span class="k">Tomorrow · Day {nxt["n"]} →</span><span class="t">{esc(nxt["title"])}</span></a>'
+        else:
+            nw = DMJ_WEEKS[wn] if wn < len(DMJ_WEEKS) else None
+            nav += (f'<a class="next" href="/#weeks"><span class="k">Next week</span><span class="t">{esc(nw[0])} · starts {esc(nw[3].split(" to ")[0])}</span></a>' if nw
+                    else '<a class="next" href="/#weeks"><span class="k">All six weeks</span><span class="t">The plan</span></a>')
+        art = ' art' if d.get('art') else ''
+        style = '' if d.get('art') else f' style="object-position:{DMJ_FOCUS.get(n, "50% 50%")}"'
         body = f"""<div class="stripe" aria-hidden="true"></div>
 <article class="day-post">
 <header class="day-head"><p class="day-meta"><span class="red-dot" aria-hidden="true"></span><span>Day {n} of 40</span><span class="sep wk">·</span><span class="wk">{esc(week[0])} week</span><span class="sep">·</span><span>{esc(d['day'])}</span>{tag}</p>
 <h1>{esc(d['title'])}</h1></header>
-<figure class="day-photo"><img src="{dmj_photo(d['photo'])}"{srcset(dmj_photo(d['photo']), 1500, "(max-width: 760px) 100vw, 728px")} alt="" fetchpriority="high" style="object-position:{DMJ_FOCUS.get(n, '50% 50%')}">{f'<figcaption>{esc(d["credit"])}</figcaption>' if d.get('credit') else ''}</figure>
+<figure class="day-photo{art}"><img src="{dmj_photo(d['photo'])}"{srcset(dmj_photo(d['photo']), 1500, "(max-width: 760px) 100vw, 728px")} alt="" fetchpriority="high"{style}>{f'<figcaption>{esc(d["credit"])}</figcaption>' if d.get('credit') else ''}</figure>
 <section class="day-sec word"><h2>Word</h2>
 <blockquote class="day-verse">{esc(d['verse'])}<cite>{esc(d['ref'])}</cite></blockquote>
 {''.join(f'<p>{esc(p)}</p>' for p in d['devo'])}
@@ -967,7 +989,7 @@ def dmj_days():
 <p class="links"><a href="https://www.youtube.com/watch?v={d['yt']}">Watch on YouTube</a><a href="{d['spotify']}">Listen on Spotify</a></p></section>
 <section class="day-sec"><h2>Pray</h2>
 <p class="prayer">{esc(d['prayer'])}</p>
-<div class="seven"><p class="label">Give thanks for 7</p><p>{esc(d['seven'])}</p></div></section>
+<div class="seven"><p class="label">{DMJ_SEVEN_LABEL.get(wn, 'Write it down')}</p><p>{esc(d['seven'])}</p></div></section>
 <section class="day-sec"><h2>Listen &amp; Obey</h2>
 <p>{esc(d['listen_intro'])}</p><ul class="prompts">{listen}</ul></section>
 {invite}
@@ -980,7 +1002,8 @@ def dmj_days():
         write(f'dontmissjesus/day-{n}.html', dmj_shell(f"Day {n}: {d['title']} · Don't Miss Jesus", desc, path, body + DMJ_DAY_JS, extra=' dmj-page dmj-day',
               image=dmj_photo(f'day-{n:02d}-share.jpg'), image_alt=d['title'], head=head))
         out.append(path)
-    out.append(dmj_week(1, days))
+    for wk in sorted(weeks):
+        out.append(dmj_week(wk, weeks[wk]))
     return out
 
 def dmj_days_es():
