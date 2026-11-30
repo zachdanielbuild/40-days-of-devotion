@@ -1052,7 +1052,7 @@ def dmj_days_es():
 <p>{esc(d['listen_intro'])}</p><ul class="prompts">{listen}</ul></section>
 {invite}
 <nav class="day-nav" aria-label="Navegación de días">{nav}</nav>
-<footer class="day-credits"><p>{esc(data['credit'])}</p></footer>
+<footer class="day-credits"><p>{esc(data['credit'])}{(' ' + esc(d['credit_note'])) if d.get('credit_note') else ''}</p></footer>
 </article>
 <section class="day-strip"><div><p class="script">No te pierdas mañana</p><p>Recibe el devocional de cada día en tu correo cada mañana.</p></div><a class="btn btn-cream" href="/es/#join">Inscríbeme</a></section>"""
         desc = f"Día {n} de No te pierdas a Jesús: {d['ref']}. Un devocional corto con Escritura, adoración, oración y tiempo para escuchar."
