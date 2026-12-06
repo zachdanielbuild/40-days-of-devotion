@@ -769,7 +769,7 @@ def dmj_home_es():
     Sign-ups go to the same Kit form, with the custom field Language = es so Spanish speakers
     can be found in Kit (filter or segment on Language). The daily emails are in English for now."""
     desc = "Inscríbete gratis en un devocional de 40 días que te ayudará a encontrarte con Jesús en esta temporada navideña."
-    weeks = ''.join(f'''<li class="week">{f'<a class="week-link" href="/es/dia-{a}">' if i < 2 else ''}<div class="candy"></div><div class="week-body"><div class="meta"><span>SEMANA {i+1}</span><span>DÍAS {a}–{b}</span></div><h3>{DMJ_WEEKS_ES[i][0]}</h3><span class="when">{DMJ_WEEKS_ES[i][1]}</span>{f'<span class="go">Comienza el Día {a} →</span>' if i < 2 else ''}</div>{'</a>' if i < 2 else ''}</li>''' for i, (t, a, b, w) in enumerate(DMJ_WEEKS))
+    weeks = ''.join(f'''<li class="week">{f'<a class="week-link" href="/es/dia-{a}">' if i < 3 else ''}<div class="candy"></div><div class="week-body"><div class="meta"><span>SEMANA {i+1}</span><span>DÍAS {a}–{b}</span></div><h3>{DMJ_WEEKS_ES[i][0]}</h3><span class="when">{DMJ_WEEKS_ES[i][1]}</span>{f'<span class="go">Comienza el Día {a} →</span>' if i < 3 else ''}</div>{'</a>' if i < 3 else ''}</li>''' for i, (t, a, b, w) in enumerate(DMJ_WEEKS))
     lang_field = '<input type="hidden" name="fields[language]" value="es">'
     body = f'''<section class="hero"><div class="hero-box"><div class="hero-inner">
 <div class="hero-copy">
@@ -930,7 +930,7 @@ document.querySelectorAll('.wk-day').forEach(function(a){var d=a.dataset.date;va
 DMJ_SEVEN_LABEL = {1: 'Give thanks for 7', 2: 'Hold on to hope'}
 
 def dmj_days():
-    DMJ_PAIRS.extend((f'/dontmissjesus/day-{k}', f'/es/dia-{k}') for k in range(1, 15))
+    DMJ_PAIRS.extend((f'/dontmissjesus/day-{k}', f'/es/dia-{k}') for k in range(1, 22))
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus')
     data = json.load(open(os.path.join(base, 'week1.json')))
     cr = data['credits']
@@ -1014,7 +1014,7 @@ def dmj_days_es():
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus')
     data = json.load(open(os.path.join(base, 'week1.es.json')))
     days = list(data['days']); out = []
-    for wk in (2,):
+    for wk in (2, 3):
         fp = os.path.join(base, f'week{wk}.es.json')
         if os.path.exists(fp): days += json.load(open(fp))['days']
     js = DMJ_DAY_JS.replace("'Link copied'", "'Enlace copiado'").replace("'Copy this link:'", "'Copia este enlace:'").replace('"Don\'t Miss Jesus"', '"No te pierdas a Jesús"')
@@ -1045,12 +1045,13 @@ def dmj_days_es():
 <p class="hint">Al leer las Escrituras de hoy, lee despacio y con atención, permitiendo que el Espíritu Santo te hable mientras meditas en Su Palabra.</p>
 {scrip}</section>
 <section class="day-sec"><h2>Adoración</h2>
+{f'<p>{esc(d["worship_intro"])}</p>' if d.get('worship_intro') else ''}
 <button class="dmj-video" type="button" data-id="{d['yt']}" data-title="{esc(d['song'])}" aria-label="Reproducir {esc(d['song'])} de {esc(d['artist'])}"><img src="https://i.ytimg.com/vi/{d['yt']}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFDF8"/></svg></span></button>
 <p class="song"><strong>{esc(d['song'])}</strong> · {esc(d['artist'])}</p>
 <p class="links"><a href="https://www.youtube.com/watch?v={d['yt']}">Ver en YouTube</a><a href="{d['spotify']}">Escuchar en Spotify</a></p></section>
 <section class="day-sec"><h2>Oración</h2>
 <p class="prayer">{esc(d['prayer'])}</p>
-<div class="seven"><p class="label">{'Da gracias por 7' if wi == 0 else 'Aférrate a la esperanza'}</p><p>{esc(d['seven'])}</p></div></section>
+{f'<div class="seven"><p class="label">{"Da gracias por 7" if wi == 0 else "Aférrate a la esperanza"}</p><p>{esc(d["seven"])}</p></div>' if d.get('seven') else ''}</section>
 <section class="day-sec"><h2>Escuchar y obedecer</h2>
 <p>{esc(d['listen_intro'])}</p><ul class="prompts">{listen}</ul></section>
 {invite}
