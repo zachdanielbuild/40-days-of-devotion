@@ -864,18 +864,20 @@ def dmj_photo(name):
 # Content: content/dontmissjesus/week1.json (from the Week 1 doc). Photos: /photos/dmj/day-NN.webp (+ -share.jpg for link previews).
 # Layout follows the "Single post" mockup: title, photo, Word, Scriptures for Today, Worship, Pray (+ "Write down 7"), Listen & Obey.
 DMJ_FOCUS = {1: '50% 80%', 2: '50% 55%', 4: '50% 45%', 5: '50% 50%', 6: '50% 0%', 7: '50% 12%'}   # where each photo is cropped (x% y%)
-DMJ_WEEK_PAGES = {1, 2}   # weeks that have a week page (/dontmissjesus/week-N)
+DMJ_WEEK_PAGES = {1, 2, 3}   # weeks that have a week page (/dontmissjesus/week-N)
 DMJ_TR = {'nasb': 'NASB1995', 'esv': 'ESV', 'nkjv': 'NKJV', 'bsb': 'BSB'}
 DMJ_DAY_JS = """<script>document.querySelectorAll('.dmj-video').forEach(function(v){v.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&rel=0';f.title=v.dataset.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;v.replaceWith(f)})});
 document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.copy,done=function(){var o=b.textContent;b.textContent='Link copied';setTimeout(function(){b.textContent=o},2000)};if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:"Don't Miss Jesus",url:t}).catch(function(){});return}if(navigator.clipboard)navigator.clipboard.writeText(t).then(done);else prompt('Copy this link:',t)})});</script>"""
 
 
 DMJ_SERMONS = {1: dict(yt='7bI6LEwcPmA', date='Sunday, Nov 22', title='The launch message', who='Jimmy Seibert'),
-               2: dict(yt='AMN-YOR9PKQ', date='Sunday, Nov 29', title='Hope for Your Family', who='Vincent Carpenter')}
+               2: dict(yt='AMN-YOR9PKQ', date='Sunday, Nov 29', title='Hope for Your Family', who='Vincent Carpenter'),
+               3: dict(yt='4C6Kc7bjzTE', date='Sunday, Dec 6', title="This week's message", who='')}
 DMJ_WEEK_RES = {1: [('candy', 'For Thanksgiving', 'Top 10 things to do for a powerful Thanksgiving', 'Ideas for you personally, with the people you love, and around the table.', '/dontmissjesus/top-10-thanksgiving', 'See the list →'),
                      ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')],
                 2: [('candy', 'For Christmas', 'Top 20 ways to have a joy-filled Christmas', 'Ideas for your own time with God, your family, and Christmas Day around the tree and the table.', '/dontmissjesus/top-20-christmas', 'See the list →'),
                     ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')]}
+DMJ_WEEK_RES[3] = DMJ_WEEK_RES[2]
 DMJ_WEEK_INTRO = {}   # optional intro under the week title, e.g. {2: "..."}
 
 def dmj_week(n, days):
@@ -887,7 +889,7 @@ def dmj_week(n, days):
     sermon = ''
     if s:
         sermon = f"""<section class="wk-sermon"><div class="wrap-900">
-<div class="wk-sermon-head"><div><p class="kicker"><span class="red-dot" aria-hidden="true"></span>Sunday's message · {esc(s['date'])}</p><h2>{esc(s['title'])}</h2><p class="who">{esc(s['who'])} · Antioch Waco</p></div>
+<div class="wk-sermon-head"><div><p class="kicker"><span class="red-dot" aria-hidden="true"></span>Sunday's message · {esc(s['date'])}</p><h2>{esc(s['title'])}</h2><p class="who">{esc(s['who']) + ' · ' if s.get('who') else ''}Antioch Waco</p></div>
 <p class="script">This message launched {esc(theme)} week</p></div>
 <button class="dmj-video" type="button" data-id="{s['yt']}" data-title="{esc(s['title'])}" aria-label="Play Sunday's message"><img src="https://i.ytimg.com/vi/{s['yt']}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFDF8"/></svg></span></button>
 <div class="wk-sermon-foot"><p>Missed Sunday? Start here. This week's seven devos build on this message.</p>
@@ -933,7 +935,7 @@ def dmj_days():
     data = json.load(open(os.path.join(base, 'week1.json')))
     cr = data['credits']
     weeks = {1: data['days']}
-    for wk in (2,):
+    for wk in (2, 3):
         fp = os.path.join(base, f'week{wk}.json')
         if os.path.exists(fp): weeks[wk] = json.load(open(fp))['days']
     days = [d for wk in sorted(weeks) for d in weeks[wk]]
@@ -984,12 +986,13 @@ def dmj_days():
 <p class="hint">As you read today's Scriptures, read slowly and attentively, allowing the Holy Spirit to speak to you as you meditate on His Word.</p>
 {scrip}</section>
 <section class="day-sec"><h2>Worship</h2>
+{f'<p>{esc(d["worship_intro"])}</p>' if d.get('worship_intro') else ''}
 <button class="dmj-video" type="button" data-id="{d['yt']}" data-title="{esc(d['song'])}" aria-label="Play {esc(d['song'])} by {esc(d['artist'])}"><img src="https://i.ytimg.com/vi/{d['yt']}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFDF8"/></svg></span></button>
 <p class="song"><strong>{esc(d['song'])}</strong> · {esc(d['artist'])}</p>
 <p class="links"><a href="https://www.youtube.com/watch?v={d['yt']}">Watch on YouTube</a><a href="{d['spotify']}">Listen on Spotify</a></p></section>
 <section class="day-sec"><h2>Pray</h2>
 <p class="prayer">{esc(d['prayer'])}</p>
-<div class="seven"><p class="label">{DMJ_SEVEN_LABEL.get(wn, 'Write it down')}</p><p>{esc(d['seven'])}</p></div></section>
+{f'<div class="seven"><p class="label">{DMJ_SEVEN_LABEL.get(wn, "Write it down")}</p><p>{esc(d["seven"])}</p></div>' if d.get('seven') else ''}</section>
 <section class="day-sec"><h2>Listen &amp; Obey</h2>
 <p>{esc(d['listen_intro'])}</p><ul class="prompts">{listen}</ul></section>
 {invite}
