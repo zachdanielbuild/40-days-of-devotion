@@ -872,7 +872,7 @@ document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener(
 
 DMJ_SERMONS = {1: dict(yt='7bI6LEwcPmA', date='Sunday, Nov 22', title='The launch message', who='Jimmy Seibert'),
                2: dict(yt='AMN-YOR9PKQ', date='Sunday, Nov 29', title='Hope for Your Family', who='Vincent Carpenter'),
-               3: dict(yt='4C6Kc7bjzTE', date='Sunday, Dec 6', title="This week's message", who='')}
+               3: dict(yt='WqDug5jij2s', date='Sunday, Dec 6', title='Peace Be Still', who='Mick Murray')}
 DMJ_WEEK_RES = {1: [('candy', 'For Thanksgiving', 'Top 10 things to do for a powerful Thanksgiving', 'Ideas for you personally, with the people you love, and around the table.', '/dontmissjesus/top-10-thanksgiving', 'See the list →'),
                      ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')],
                 2: [('candy', 'For Christmas', 'Top 20 ways to have a joy-filled Christmas', 'Ideas for your own time with God, your family, and Christmas Day around the tree and the table.', '/dontmissjesus/top-20-christmas', 'See the list →'),
