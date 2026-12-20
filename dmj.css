@@ -443,3 +443,7 @@ body.dmj-day{background:var(--paper)}
 .day-photo.art img{aspect-ratio:auto;object-fit:contain;width:auto;max-width:min(956px,calc(100vw - 64px));max-height:min(86vh,1000px);display:block}
 .day-photo.art figcaption{display:table-caption;caption-side:bottom;margin-top:10px;padding:0 4px;text-align:center;text-wrap:balance}
 @media (max-width:900px){.day-photo.art{display:block;width:100%;margin-top:28px}.day-photo.art img{max-width:100%;max-height:none;width:100%}.day-photo.art figcaption{display:block;padding:0 var(--m)}}
+/* Set-off quotes inside a devotional (hymns, poems, church fathers) */
+.day-post .day-quote{margin:0 0 20px;padding:2px 0 2px 22px;border-left:2px solid var(--line, #e3d9c8);font-style:italic;color:var(--ink)}
+.day-post .day-quote p{margin:0}
+.day-post .day-quote cite{display:block;margin-top:8px;font-style:normal;font-family:var(--sans);font-size:13px;letter-spacing:.04em;color:var(--muted, #6b6258)}
