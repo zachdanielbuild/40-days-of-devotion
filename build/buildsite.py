@@ -769,7 +769,7 @@ def dmj_home_es():
     Sign-ups go to the same Kit form, with the custom field Language = es so Spanish speakers
     can be found in Kit (filter or segment on Language). The daily emails are in English for now."""
     desc = "Inscríbete gratis en un devocional de 40 días que te ayudará a encontrarte con Jesús en esta temporada navideña."
-    weeks = ''.join(f'''<li class="week">{f'<a class="week-link" href="/es/dia-{a}">' if i < 5 else ''}<div class="candy"></div><div class="week-body"><div class="meta"><span>SEMANA {i+1}</span><span>DÍAS {a}–{b}</span></div><h3>{DMJ_WEEKS_ES[i][0]}</h3><span class="when">{DMJ_WEEKS_ES[i][1]}</span>{f'<span class="go">Comienza el Día {a} →</span>' if i < 5 else ''}</div>{'</a>' if i < 5 else ''}</li>''' for i, (t, a, b, w) in enumerate(DMJ_WEEKS))
+    weeks = ''.join(f'''<li class="week">{f'<a class="week-link" href="/es/dia-{a}">' if i < 6 else ''}<div class="candy"></div><div class="week-body"><div class="meta"><span>SEMANA {i+1}</span><span>DÍAS {a}–{b}</span></div><h3>{DMJ_WEEKS_ES[i][0]}</h3><span class="when">{DMJ_WEEKS_ES[i][1]}</span>{f'<span class="go">Comienza el Día {a} →</span>' if i < 6 else ''}</div>{'</a>' if i < 6 else ''}</li>''' for i, (t, a, b, w) in enumerate(DMJ_WEEKS))
     lang_field = '<input type="hidden" name="fields[language]" value="es">'
     body = f'''<section class="hero"><div class="hero-box"><div class="hero-inner">
 <div class="hero-copy">
@@ -864,7 +864,7 @@ def dmj_photo(name):
 # Content: content/dontmissjesus/week1.json (from the Week 1 doc). Photos: /photos/dmj/day-NN.webp (+ -share.jpg for link previews).
 # Layout follows the "Single post" mockup: title, photo, Word, Scriptures for Today, Worship, Pray (+ "Write down 7"), Listen & Obey.
 DMJ_FOCUS = {1: '50% 80%', 2: '50% 55%', 4: '50% 45%', 5: '50% 50%', 6: '50% 0%', 7: '50% 12%'}   # where each photo is cropped (x% y%)
-DMJ_WEEK_PAGES = {1, 2, 3, 4, 5}   # weeks that have a week page (/dontmissjesus/week-N)
+DMJ_WEEK_PAGES = {1, 2, 3, 4, 5, 6}   # weeks that have a week page (/dontmissjesus/week-N)
 DMJ_TR = {'nasb': 'NASB1995', 'esv': 'ESV', 'nkjv': 'NKJV', 'bsb': 'BSB'}
 DMJ_DAY_JS = """<script>document.querySelectorAll('.dmj-video').forEach(function(v){v.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&rel=0';f.title=v.dataset.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;v.replaceWith(f)})});
 document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.copy,done=function(){var o=b.textContent;b.textContent='Link copied';setTimeout(function(){b.textContent=o},2000)};if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:"Don't Miss Jesus",url:t}).catch(function(){});return}if(navigator.clipboard)navigator.clipboard.writeText(t).then(done);else prompt('Copy this link:',t)})});</script>"""
@@ -880,6 +880,7 @@ DMJ_WEEK_RES = {1: [('candy', 'For Thanksgiving', 'Top 10 things to do for a pow
                 2: [('candy', 'For Christmas', 'Top 20 ways to have a joy-filled Christmas', 'Ideas for your own time with God, your family, and Christmas Day around the tree and the table.', '/dontmissjesus/top-20-christmas', 'See the list →'),
                     ('stripe-sq', 'For families', 'How to do family devotions', 'A simple way to start each morning with God at the center: give thanks, read and talk, then pray together.', '/dontmissjesus/family-devotions', 'Read the guide →')]}
 DMJ_WEEK_RES[3] = DMJ_WEEK_RES[4] = DMJ_WEEK_RES[5] = DMJ_WEEK_RES[2]
+DMJ_WEEK_RES[6] = DMJ_WEEK_RES[2][1:]   # after Christmas: only the family devotions guide
 DMJ_WEEK_INTRO = {}   # optional intro under the week title, e.g. {2: "..."}
 
 def dmj_week(n, days):
@@ -894,7 +895,7 @@ def dmj_week(n, days):
 <div class="wk-sermon-head"><div><p class="kicker"><span class="red-dot" aria-hidden="true"></span>Sunday's message · {esc(s['date'])}</p><h2>{esc(s['title'])}</h2><p class="who">{esc(s['who']) + ' · ' if s.get('who') else ''}Antioch Waco</p></div>
 <p class="script">This message launched {esc(theme)} week</p></div>
 <button class="dmj-video" type="button" data-id="{s['yt']}" data-title="{esc(s['title'])}" aria-label="Play Sunday's message"><img src="https://i.ytimg.com/vi/{s['yt']}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFDF8"/></svg></span></button>
-<div class="wk-sermon-foot"><p>Missed Sunday? Start here. This week's seven devos build on this message.</p>
+<div class="wk-sermon-foot"><p>Missed Sunday? Start here. This week's {'five' if len(days) == 5 else 'seven'} devos build on this message.</p>
 <div class="row"><a class="btn btn-cream" href="https://www.youtube.com/watch?v={s['yt']}">Watch on YouTube</a><button class="btn btn-line" type="button" data-copy="https://www.youtube.com/watch?v={s['yt']}">Share the message</button></div></div>
 </div></section>"""
     rows = ''
@@ -919,12 +920,12 @@ def dmj_week(n, days):
 {sermon}
 <section class="wk-days"><div class="wrap-900"><div class="wk-days-head"><h2>This week's devos</h2></div>
 <ol class="wk-list">{rows}</ol></div></section>
-<section class="wk-songs"><div class="wrap-900"><div class="card"><div class="stripe-sq" aria-hidden="true"></div><div><p class="kicker">{esc(theme)} week songs</p><h3>7 songs for the week</h3><ol>{songs}</ol></div></div>{res}</div></section>
+<section class="wk-songs"><div class="wrap-900"><div class="card"><div class="stripe-sq" aria-hidden="true"></div><div><p class="kicker">{esc(theme)} week songs</p><h3>{len(days)} songs for the week</h3><ol>{songs}</ol></div></div>{res}</div></section>
 <nav class="wk-nav" aria-label="Previous and next week"><div class="wrap-900">{prev_a}{next_a}</div></nav>
 <section class="day-strip"><div><p class="script">Never miss a day</p><p>Get each devotional in your inbox every morning.</p></div><a class="btn btn-cream" href="/#join">Sign me up</a></section>"""
     js = """<script>(function(){var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 document.querySelectorAll('.wk-day').forEach(function(a){var d=a.dataset.date;var li=a.parentNode;if(d<t)li.className='past';else if(d===t)li.className='today';else li.className='upcoming'})})();</script>"""
-    desc = f"Don't Miss Jesus, week {n}: {theme}. Seven short devotionals, Days {a}–{b}, plus Sunday's message."
+    desc = f"Don't Miss Jesus, week {n}: {theme}. {'Five' if len(days) == 5 else 'Seven'} short devotionals, Days {a}–{b}{', plus Sunday' + chr(39) + 's message' if s else ''}."
     write(f'dontmissjesus/week-{n}.html', dmj_shell(f"Week {n}: {theme} · Don't Miss Jesus", desc, f'/dontmissjesus/week-{n}', body + DMJ_DAY_JS + js,
           extra=' dmj-page dmj-week', image=dmj_photo(f'day-{a:02d}-share.jpg'), image_alt=f'{theme} week'))
     return f'/dontmissjesus/week-{n}'
@@ -944,12 +945,12 @@ def dmj_devo(items):
 DMJ_SEVEN_LABEL = {1: 'Give thanks for 7', 2: 'Hold on to hope'}
 
 def dmj_days():
-    DMJ_PAIRS.extend((f'/dontmissjesus/day-{k}', f'/es/dia-{k}') for k in range(1, 36))
+    DMJ_PAIRS.extend((f'/dontmissjesus/day-{k}', f'/es/dia-{k}') for k in range(1, 41))
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus')
     data = json.load(open(os.path.join(base, 'week1.json')))
     cr = data['credits']
     weeks = {1: data['days']}
-    for wk in (2, 3, 4, 5):
+    for wk in (2, 3, 4, 5, 6):
         fp = os.path.join(base, f'week{wk}.json')
         if os.path.exists(fp): weeks[wk] = json.load(open(fp))['days']
     days = [d for wk in sorted(weeks) for d in weeks[wk]]
@@ -1013,7 +1014,7 @@ def dmj_days():
 <nav class="day-nav" aria-label="Day navigation">{nav}</nav>
 <footer class="day-credits">{''.join(f'<p>{c}</p>' for c in credit)}</footer>
 </article>
-<section class="day-strip"><div><p class="script">Don't miss tomorrow</p><p>Get each day's devotional in your inbox every morning.</p></div><a class="btn btn-cream" href="/#join">Sign me up</a></section>"""
+{'' if n == 40 else '''<section class="day-strip"><div><p class="script">Don't miss tomorrow</p><p>Get each day's devotional in your inbox every morning.</p></div><a class="btn btn-cream" href="/#join">Sign me up</a></section>'''}"""
         desc = f"Day {n} of Don't Miss Jesus: {d['ref']}. A short devotional with Scripture, worship, prayer and listening."
         head = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap">\n'
         write(f'dontmissjesus/day-{n}.html', dmj_shell(f"Day {n}: {d['title']} · Don't Miss Jesus", desc, path, body + DMJ_DAY_JS, extra=' dmj-page dmj-day',
@@ -1028,7 +1029,7 @@ def dmj_days_es():
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'dontmissjesus')
     data = json.load(open(os.path.join(base, 'week1.es.json')))
     days = list(data['days']); out = []
-    for wk in (2, 3, 4, 5):
+    for wk in (2, 3, 4, 5, 6):
         fp = os.path.join(base, f'week{wk}.es.json')
         if os.path.exists(fp): days += json.load(open(fp))['days']
     js = DMJ_DAY_JS.replace("'Link copied'", "'Enlace copiado'").replace("'Copy this link:'", "'Copia este enlace:'").replace('"Don\'t Miss Jesus"', '"No te pierdas a Jesús"')
@@ -1046,6 +1047,7 @@ def dmj_days_es():
         nav = (f'<a class="prev" href="/es/dia-{prev["n"]}"><span class="k">← Día {prev["n"]}</span><span class="t">{esc(prev["title"])}</span></a>' if prev
                else f'<a class="prev" href="/es/#weeks"><span class="k">Las semanas</span><span class="t">Semana de {esc(DMJ_WEEKS_ES[0][0])}</span></a>')
         nav += (f'<a class="next" href="/es/dia-{nxt["n"]}"><span class="k">Mañana · Día {nxt["n"]} →</span><span class="t">{esc(nxt["title"])}</span></a>' if nxt
+                else '<a class="next" href="/es/#weeks"><span class="k">Las seis semanas</span><span class="t">El plan</span></a>' if wi + 1 >= len(DMJ_WEEKS)
                 else f'<a class="next" href="/es/#weeks"><span class="k">Próxima semana</span><span class="t">{esc(DMJ_WEEKS_ES[wi+1][0])} · comienza el {esc(re.sub(r'^(\d+)( de [^ ]+)? al \d+( de .+)$', lambda m: m.group(1) + (m.group(2) or m.group(3)), DMJ_WEEKS_ES[wi+1][1]))}</span></a>')
         body = f"""<div class="stripe" aria-hidden="true"></div>
 <article class="day-post">
@@ -1072,7 +1074,7 @@ def dmj_days_es():
 <nav class="day-nav" aria-label="Navegación de días">{nav}</nav>
 <footer class="day-credits"><p>{esc(data['credit'])}{(' ' + esc(d['credit_note'])) if d.get('credit_note') else ''}</p></footer>
 </article>
-<section class="day-strip"><div><p class="script">No te pierdas mañana</p><p>Recibe el devocional de cada día en tu correo cada mañana.</p></div><a class="btn btn-cream" href="/es/#join">Inscríbeme</a></section>"""
+{'' if n == 40 else '''<section class="day-strip"><div><p class="script">No te pierdas mañana</p><p>Recibe el devocional de cada día en tu correo cada mañana.</p></div><a class="btn btn-cream" href="/es/#join">Inscríbeme</a></section>'''}"""
         desc = f"Día {n} de No te pierdas a Jesús: {d['ref']}. Un devocional corto con Escritura, adoración, oración y tiempo para escuchar."
         head = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap">\n'
         write(f'es/dia-{n}.html', dmj_shell(f"Día {n}: {d['title']} · No te pierdas a Jesús", desc, path, body + js, signup='/es/#join', extra=' dmj-page dmj-day', lang='es',
